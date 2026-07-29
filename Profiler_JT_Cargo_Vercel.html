@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Profiler — Gerente de CD | J&T Cargo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+  :root{
+    --bg:#14181f; --panel:#1c222c; --panel-2:#232b37; --line:#313b48;
+    --amber:#ff7a29; --steel:#5b9bd5; --off:#eef1f5; --mute:#8b96a5; --warn:#e8b339;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--off); font-family:'Inter',sans-serif; }
+  .wrap{ max-width: 760px; margin:0 auto; padding: 0 22px 60px; }
+  header.top{ padding: 34px 22px 24px; border-bottom:1px solid var(--line); background: linear-gradient(180deg, #181e27, #14181f); }
+  .eyebrow{ font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.18em; font-size:11.5px; color:var(--amber); font-weight:600; margin:0 0 8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:28px; margin:0 0 6px; }
+  .subtitle{ color:var(--mute); font-size:14px; max-width:600px; line-height:1.5; }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:22px 24px; margin-top:20px; }
+  .card h2{ font-family:'Oswald',sans-serif; font-size:15px; text-transform:uppercase; letter-spacing:.06em; margin:0 0 4px; font-weight:600; }
+  .hint{ color:var(--mute); font-size:12.5px; margin:0 0 14px; }
+  .section-tag{ font-family:'Oswald',sans-serif; font-size:11px; color:var(--steel); letter-spacing:.08em; text-transform:uppercase; margin: 26px 0 2px; }
+  label.field-label{ display:block; font-size:12.5px; color:var(--mute); margin-bottom:6px; }
+  input[type=text]{ width:100%; background:var(--panel-2); border:1px solid var(--line); border-radius:6px; color:var(--off); padding:10px 12px; font-size:14px; font-family:'Inter',sans-serif; }
+  input[type=text]:focus{ outline:none; border-color:var(--steel); }
+  .block-title{ font-family:'Oswald',sans-serif; font-size:14px; color:var(--amber); margin:22px 0 10px; font-weight:600; }
+  table.block-table{ width:100%; border-collapse:collapse; }
+  table.block-table td{ padding:9px 6px; border-bottom:1px dashed var(--line); font-size:13.5px; vertical-align:middle; }
+  table.block-table td.stmt{ width:70%; }
+  table.block-table td.radio-cell{ text-align:center; width:15%; }
+  table.block-table th{ font-size:10.5px; color:var(--mute); text-transform:uppercase; letter-spacing:.05em; padding-bottom:6px; font-family:'Oswald',sans-serif; }
+  input[type=radio]{ accent-color:var(--amber); width:16px; height:16px; cursor:pointer; }
+  .progress{ height:5px; background:var(--panel-2); border-radius:4px; overflow:hidden; margin:18px 0 4px; }
+  .progress > div{ height:100%; background:var(--amber); transition:width .2s; }
+  .progress-label{ font-size:11px; color:var(--mute); text-align:right; }
+  button.primary{ background:var(--amber); color:#14181f; border:none; padding:12px 22px; border-radius:7px; font-family:'Oswald',sans-serif; font-weight:600; font-size:14px; letter-spacing:.03em; cursor:pointer; margin-top:22px; }
+  button.primary:disabled{ background:var(--panel-2); color:var(--mute); cursor:not-allowed; }
+  button.primary:not(:disabled):hover{ filter:brightness(1.08); }
+  .warn-msg{ font-size:12.5px; color:var(--warn); margin-top:10px; }
+  .thankyou{ text-align:center; padding: 40px 10px; }
+  .thankyou .big{ font-family:'Oswald',sans-serif; font-size:22px; margin-bottom:8px; }
+  .thankyou p{ color:var(--mute); font-size:13.5px; }
+  footer{ text-align:center; color:var(--mute); font-size:11px; margin-top:26px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Profiler J&T Cargo</p>
+    <h1>Perfil Comportamental — Gerente de CD</h1>
+    <p class="subtitle">Responda com sinceridade. Não existem respostas certas ou erradas — leva de 20 a 25 minutos.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="formScreen"></div>
+  <div id="thankyouScreen" style="display:none"></div>
+  <footer>Ferramenta de apoio à decisão — não substitui entrevista técnica e avaliação do gestor da área.</footer>
+</div>
+
+<script>
+// ⚠️ PASSO OBRIGATÓRIO: troque a linha abaixo pelo endpoint do seu formulário no Formspree
+// Exemplo: const FORMSPREE_ENDPOINT = "https://formspree.io/f/abcdwxyz";
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/mkodeply";
+
+// ===================== DATA: COMPETENCY BLOCKS =====================
+const competencies = [
+  { id:"C1", name:"Liderança e Gestão de Pessoas", weight:15, ideal:90 },
+  { id:"C2", name:"Capacitação e Desenvolvimento", weight:10, ideal:75 },
+  { id:"C3", name:"Orientação a Resultados", weight:15, ideal:95 },
+  { id:"C4", name:"Planejamento e Organização", weight:15, ideal:90 },
+  { id:"C5", name:"Rigor e Conformidade", weight:15, ideal:90 },
+  { id:"C6", name:"Decisão sob Pressão", weight:10, ideal:80 },
+  { id:"C7", name:"Gestão de Recursos e Negociação", weight:15, ideal:90 },
+  { id:"C8", name:"Comunicação e Relacionamento", weight:5, ideal:65 },
+];
+const statements = {
+  1: ["Assumo a frente quando a equipe enfrenta dificuldades, orientando cada um sobre o que fazer.",
+      "Prefiro delegar decisões operacionais e cobrar resultados no final do dia.",
+      "Costumo dar o exemplo antes de exigir algo da equipe.",
+      "Acredito que uma boa liderança está em ouvir mais do que em mandar.",
+      "Gosto de estabelecer metas claras e acompanhar de perto o desempenho de cada colaborador."],
+  2: ["Dedico tempo semanal para treinar e desenvolver os colaboradores mais novos.",
+      "Acredito que erros são oportunidades de ensinar, não apenas de corrigir.",
+      "Gosto de identificar talentos na equipe e prepará-los para crescer.",
+      "Prefiro montar rotinas de treinamento estruturadas a treinar \"no improviso\".",
+      "Costumo avaliar o que cada colaborador precisa aprender antes de cobrar performance."],
+  3: ["Foco em bater as metas diárias de produtividade do CD, mesmo sob pressão.",
+      "Não durmo tranquilo se um indicador operacional fica abaixo da meta.",
+      "Prefiro agir rápido a esperar a situação ideal para tomar uma atitude.",
+      "Cobro prazos e resultados de forma direta e objetiva.",
+      "Gosto de acompanhar os números do CD (SLA, avarias, produtividade) diariamente."],
+  4: ["Prefiro planejar a rotina do CD com antecedência a resolver tudo em cima da hora.",
+      "Gosto de ter processos e checklists bem definidos para cada etapa da operação.",
+      "Organizo minha agenda para que nada fique para depois.",
+      "Acredito que uma boa operação depende mais de planejamento do que de improviso.",
+      "Prefiro estruturar um plano de ação antes de qualquer mudança na rotina."],
+  5: ["Não abro mão de seguir os processos, mesmo quando isso atrasa a operação.",
+      "Fico incomodado quando vejo alguém \"dando um jeitinho\" para pular uma etapa.",
+      "Prefiro apontar uma não conformidade na hora a deixar passar para não gerar atrito.",
+      "Acredito que disciplina nos processos é mais importante do que velocidade.",
+      "Gosto de auditar rotinas para garantir que tudo está sendo feito como deveria."],
+  6: ["Consigo decidir rápido mesmo com informações incompletas.",
+      "Mantenho a calma quando um problema operacional surge de forma inesperada.",
+      "Prefiro agir com segurança a esperar a aprovação de todos antes de decidir.",
+      "Lido bem com imprevistos que exigem decisão imediata.",
+      "Não me abalo quando a operação do dia sai do planejado."],
+  7: ["Gosto de negociar prazos e custos com transportadoras e parceiros de frota.",
+      "Prefiro buscar soluções alternativas quando falta um veículo na rota.",
+      "Acompanho de perto o custo e a disponibilidade da frota de trecho secundário.",
+      "Sei negociar com fornecedores sem perder o controle do orçamento.",
+      "Gosto de otimizar recursos (veículos, rotas, motoristas) para reduzir custo."],
+  8: ["Prefiro conversar diretamente com a pessoa a resolver um problema por mensagem.",
+      "Gosto de dar feedback claro, mesmo quando o assunto é delicado.",
+      "Consigo adaptar minha comunicação dependendo de quem estou falando.",
+      "Acredito que uma boa comunicação evita a maioria dos conflitos na operação.",
+      "Procuro manter todos informados sobre mudanças na rotina do CD."],
+};
+const blockLayout = [
+  [1,3,5,7],[2,4,6,8],[3,5,7,1],[4,6,8,2],[5,7,1,3],
+  [6,8,2,4],[7,1,3,5],[8,2,4,6],[1,3,5,7],[2,4,6,8],
+];
+const occCounter = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0};
+const compBlocks = blockLayout.map((comps4, idx) => {
+  const items = comps4.map(c => { const occ = occCounter[c]; occCounter[c]+=1; return { comp:c, text: statements[c][occ] }; });
+  return { number: idx+1, items };
+});
+
+// ===================== DATA: DISC BLOCKS =====================
+const discDims = ["Executor","Comunicador","Planejador","Analista"];
+const discStatements = {
+  Executor: ["Prefiro agir rápido e decidir sozinho a esperar consenso do grupo.",
+    "Gosto de assumir o controle quando a situação exige decisão imediata.",
+    "Foco em resultado, mesmo que isso signifique pular etapas menos essenciais.",
+    "Não tenho paciência para reuniões longas sem uma decisão prática no final.",
+    "Prefiro correr um risco calculado a esperar certeza total antes de agir.",
+    "Gosto de desafios que exigem competitividade e ritmo acelerado.",
+    "Tomo decisões difíceis sem me abalar com a pressão do momento.",
+    "Prefiro liderar a situação a seguir a liderança de outra pessoa."],
+  Comunicador: ["Gosto de conhecer pessoas novas e falar abertamente sobre minhas ideias.",
+    "Prefiro resolver as coisas conversando pessoalmente a trocar mensagens escritas.",
+    "Consigo entusiasmar um grupo mesmo em um dia difícil.",
+    "Gosto de estar cercado de gente e trocar impressões o tempo todo.",
+    "Prefiro ambientes dinâmicos e sociais a rotinas silenciosas e solitárias.",
+    "Expresso com facilidade o que sinto e penso, mesmo em público.",
+    "Gosto de motivar os outros com entusiasmo e otimismo.",
+    "Prefiro negociar com conversa e simpatia a impor uma regra fria."],
+  Planejador: ["Prefiro rotinas estáveis a mudanças constantes no dia a dia.",
+    "Gosto de manter a harmonia do grupo, mesmo que isso exija paciência.",
+    "Prefiro dar suporte a alguém a competir por protagonismo.",
+    "Levo um tempo para me adaptar a uma mudança repentina de planos.",
+    "Gosto de construir relações de confiança aos poucos, sem pressa.",
+    "Prefiro seguir um processo já testado a arriscar um caminho novo.",
+    "Sou paciente com pessoas que demoram mais para aprender algo.",
+    "Prefiro cooperar em equipe a assumir sozinho o protagonismo de uma decisão."],
+  Analista: ["Gosto de analisar dados e detalhes antes de decidir qualquer coisa.",
+    "Prefiro seguir critérios objetivos a decidir com base em intuição.",
+    "Reviso meu próprio trabalho várias vezes antes de considerá-lo pronto.",
+    "Prefiro entender todas as regras antes de agir em uma situação nova.",
+    "Sou cauteloso ao assumir riscos que não tenham dados que os sustentem.",
+    "Gosto de organizar informações em categorias claras antes de discutir uma ideia.",
+    "Prefiro qualidade a velocidade quando as duas coisas competem.",
+    "Costumo questionar afirmações genéricas até ver evidência concreta."],
+};
+const discBlocks = [];
+for (let i=0;i<8;i++){
+  discBlocks.push({ number: i+1, items: discDims.map(d => ({ dim:d, text: discStatements[d][i] })) });
+}
+const TOTAL_BLOCKS = compBlocks.length + discBlocks.length;
+
+// ===================== FORM =====================
+const formScreen = document.getElementById("formScreen");
+formScreen.innerHTML = `
+  <div class="card">
+    <label class="field-label">Nome do candidato</label>
+    <input type="text" id="candName" placeholder="Nome completo" />
+  </div>
+  <div class="card">
+    <h2>Instruções</h2>
+    <p class="hint">Cada bloco tem 4 frases. Marque qual MAIS parece com você e qual MENOS parece com você. As outras duas ficam sem marcação.</p>
+    <div class="section-tag">Parte 1 — Competências do cargo</div>
+    <div id="compBlocksWrap"></div>
+    <div class="section-tag">Parte 2 — Estilo comportamental</div>
+    <div id="discBlocksWrap"></div>
+    <div class="progress"><div id="progressFill" style="width:0%"></div></div>
+    <div class="progress-label" id="progressLabel">0 de ${TOTAL_BLOCKS} blocos respondidos</div>
+    <div class="warn-msg" id="warnMsg" style="display:none">Preencha um "Mais" e um "Menos" diferentes em todos os blocos antes de enviar.</div>
+    <div class="warn-msg" id="configWarn" style="display:none">Este formulário ainda não foi configurado pelo RH (endpoint do Formspree ausente). Fale com o RH da J&T Cargo.</div>
+    <button class="primary" id="submitBtn" disabled>Enviar respostas</button>
+  </div>
+`;
+
+function renderBlockGroup(container, blockList, prefix){
+  blockList.forEach(b => {
+    const div = document.createElement("div");
+    const rows = b.items.map((it, i) => `
+      <tr>
+        <td class="stmt">${it.text}</td>
+        <td class="radio-cell"><input type="radio" name="mais-${prefix}-${b.number}" value="${i}"></td>
+        <td class="radio-cell"><input type="radio" name="menos-${prefix}-${b.number}" value="${i}"></td>
+      </tr>`).join("");
+    div.innerHTML = `<div class="block-title">Bloco ${b.number}</div>
+      <table class="block-table"><tr><th></th><th>Mais</th><th>Menos</th></tr>${rows}</table>`;
+    container.appendChild(div);
+  });
+}
+renderBlockGroup(document.getElementById("compBlocksWrap"), compBlocks, "cb");
+renderBlockGroup(document.getElementById("discBlocksWrap"), discBlocks, "db");
+
+function getGroupAnswers(blockList, prefix){
+  const answers = {}; let complete = 0; let conflict = false;
+  blockList.forEach(b => {
+    const maisEl = document.querySelector(`input[name="mais-${prefix}-${b.number}"]:checked`);
+    const menosEl = document.querySelector(`input[name="menos-${prefix}-${b.number}"]:checked`);
+    if (maisEl && menosEl){
+      if (maisEl.value === menosEl.value) conflict = true;
+      else { answers[b.number] = { mais: parseInt(maisEl.value), menos: parseInt(menosEl.value) }; complete++; }
+    }
+  });
+  return { answers, complete, conflict };
+}
+function updateProgress(){
+  const compRes = getGroupAnswers(compBlocks, "cb");
+  const discRes = getGroupAnswers(discBlocks, "db");
+  const complete = compRes.complete + discRes.complete;
+  const conflict = compRes.conflict || discRes.conflict;
+  document.getElementById("progressFill").style.width = (complete/TOTAL_BLOCKS*100) + "%";
+  document.getElementById("progressLabel").textContent = `${complete} de ${TOTAL_BLOCKS} blocos respondidos`;
+  const name = document.getElementById("candName").value.trim();
+  document.getElementById("warnMsg").style.display = conflict ? "block" : "none";
+  const notConfigured = FORMSPREE_ENDPOINT.indexOf("COLE_AQUI") === 0;
+  document.getElementById("configWarn").style.display = notConfigured ? "block" : "none";
+  document.getElementById("submitBtn").disabled = !(complete === TOTAL_BLOCKS && !conflict && name.length > 0 && !notConfigured);
+}
+document.addEventListener("change", updateProgress);
+document.addEventListener("input", (e) => { if (e.target.id === "candName") updateProgress(); });
+updateProgress();
+
+function classify(gap){ if (gap<=8) return "ALTO"; if (gap<=22) return "MÉDIO"; return "BAIXO"; }
+
+function computeCompScores(answers){
+  const raw = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0};
+  compBlocks.forEach(b => { const a = answers[b.number]; raw[b.items[a.mais].comp]+=1; raw[b.items[a.menos].comp]-=1; });
+  const normalized = {};
+  Object.keys(raw).forEach(k => { normalized["C"+k] = Math.round((raw[k]+5)/10*100); });
+  return normalized;
+}
+function computeDiscScores(answers){
+  const raw = {Executor:0, Comunicador:0, Planejador:0, Analista:0};
+  discBlocks.forEach(b => { const a = answers[b.number]; raw[b.items[a.mais].dim]+=1; raw[b.items[a.menos].dim]-=1; });
+  const shifted = {}; Object.keys(raw).forEach(k => shifted[k] = raw[k]+8);
+  const sum = Object.values(shifted).reduce((a,b)=>a+b,0) || 1;
+  const pct = {}; Object.keys(shifted).forEach(k => pct[k] = Math.round(shifted[k]/sum*10000)/100);
+  return pct;
+}
+function buildReportText(name, timestamp, scores, disc){
+  let weightedGapSum = 0;
+  const lines = [];
+  lines.push("PROFILER J&T CARGO — PERFIL COMPORTAMENTAL");
+  lines.push("Cargo: Gerente de Centro de Distribuição (CD)");
+  lines.push("Candidato: " + name);
+  lines.push("Data: " + new Date(timestamp).toLocaleString("pt-BR"));
+  lines.push("");
+  lines.push("COMPETÊNCIAS DO CARGO");
+  lines.push("----------------------------------------");
+  competencies.forEach(c => {
+    const val = scores[c.id] || 0;
+    const gap = c.ideal - val;
+    weightedGapSum += Math.max(gap,0) * c.weight / 100;
+    lines.push(`${c.id} ${c.name} — ${val}% (ideal ${c.ideal}%) [${classify(gap)}]`);
+  });
+  const match = Math.max(0, Math.round(100 - weightedGapSum));
+  lines.push("");
+  lines.push("ADERÊNCIA GERAL AO CARGO: " + match + "%");
+  lines.push("");
+  lines.push("ESTILO COMPORTAMENTAL (DISC)");
+  lines.push("----------------------------------------");
+  discDims.forEach(d => lines.push(`${d}: ${(disc[d]||0).toFixed(2)}%`));
+  const sortedDisc = [...discDims].sort((a,b) => (disc[b]||0)-(disc[a]||0));
+  lines.push("");
+  lines.push(`Predominância: ${sortedDisc[0]} e ${sortedDisc[1]}`);
+  lines.push("");
+  lines.push("Ferramenta de apoio à decisão — não substitui entrevista técnica.");
+  return lines.join("\n");
+}
+
+document.getElementById("submitBtn").addEventListener("click", async () => {
+  const compRes = getGroupAnswers(compBlocks, "cb");
+  const discRes = getGroupAnswers(discBlocks, "db");
+  if (compRes.complete !== compBlocks.length || discRes.complete !== discBlocks.length || compRes.conflict || discRes.conflict) return;
+  const name = document.getElementById("candName").value.trim();
+  const timestamp = new Date().toISOString();
+  const scores = computeCompScores(compRes.answers);
+  const disc = computeDiscScores(discRes.answers);
+  const report = buildReportText(name, timestamp, scores, disc);
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true; btn.textContent = "Enviando...";
+
+  let ok = true, errMsg = "";
+  try {
+    const resp = await fetch(FORMSPREE_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        name,
+        _subject: "Profiler J&T Cargo — Resultado: " + name,
+        relatorio: report,
+      }),
+    });
+    if (!resp.ok) { ok = false; errMsg = "HTTP " + resp.status; }
+  } catch (e) { ok = false; errMsg = e.message; }
+
+  document.getElementById("formScreen").style.display = "none";
+  const ty = document.getElementById("thankyouScreen");
+  ty.style.display = "block";
+  ty.innerHTML = `
+    <div class="card thankyou">
+      <div class="big">${ok ? "Respostas enviadas." : "Não foi possível enviar."}</div>
+      <p>${ok ? "Obrigado por responder. O resultado será analisado pelo RH da J&T Cargo." : "Avise o RH e tente novamente em instantes."}</p>
+      ${ok ? "" : `<div class="warn-msg">Detalhe técnico: ${errMsg}</div>`}
+    </div>`;
+});
+</script>
+</body>
+</html>

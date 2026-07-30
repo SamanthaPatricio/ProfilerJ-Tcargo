@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resultado — Profiler J&T Cargo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+  :root{
+    --bg:#14181f; --panel:#1c222c; --panel-2:#232b37; --line:#313b48;
+    --amber:#ff7a29; --steel:#5b9bd5; --off:#eef1f5; --mute:#8b96a5;
+    --good:#4caf7d; --warn:#e8b339; --bad:#e2604f;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--off); font-family:'Inter',sans-serif; }
+  .wrap{ max-width: 1080px; margin:0 auto; padding: 0 22px 60px; }
+  header.top{ padding: 34px 22px 24px; border-bottom:1px solid var(--line); background: linear-gradient(180deg, #181e27, #14181f); }
+  .eyebrow{ font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.18em; font-size:11.5px; color:var(--amber); font-weight:600; margin:0 0 8px; }
+  h1{ font-family:'Oswald',sans-serif; font-weight:700; font-size:28px; margin:0 0 6px; }
+  .subtitle{ color:var(--mute); font-size:14px; }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:22px 24px; margin-top:20px; }
+  .card h2{ font-family:'Oswald',sans-serif; font-size:15px; text-transform:uppercase; letter-spacing:.06em; margin:0 0 4px; font-weight:600; }
+  .hint{ color:var(--mute); font-size:12.5px; margin:0 0 14px; }
+  .grid2{ display:grid; grid-template-columns:1.1fr 1fr; gap:20px; }
+  @media (max-width:820px){ .grid2{ grid-template-columns:1fr; } }
+  .match-hero{ display:flex; align-items:flex-end; gap:14px; margin:4px 0 14px; }
+  .match-num{ font-family:'Oswald',sans-serif; font-size:52px; font-weight:700; color:var(--amber); line-height:1; }
+  .match-label{ color:var(--mute); font-size:12.5px; padding-bottom:8px; }
+  .match-bar{ height:6px; background:var(--panel-2); border-radius:4px; overflow:hidden; margin-bottom:16px; }
+  .match-bar > div{ height:100%; background:linear-gradient(90deg,var(--steel),var(--amber)); border-radius:4px; }
+  .items{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:10px; }
+  @media (max-width:700px){ .items{ grid-template-columns:1fr; } }
+  .flag{ border:1px solid var(--line); border-radius:8px; padding:11px 13px; background:var(--panel-2); display:flex; gap:9px; }
+  .flag .tag{ font-family:'Oswald',sans-serif; font-size:10px; font-weight:700; letter-spacing:.05em; padding:3px 6px; border-radius:4px; white-space:nowrap; height:fit-content; }
+  .tag.alto{ background:#4caf7d22; color:var(--good); }
+  .tag.medio{ background:#e8b33922; color:var(--warn); }
+  .tag.baixo{ background:#e2604f22; color:var(--bad); }
+  .flag .txt{ font-size:12.3px; line-height:1.4; }
+  .flag .txt .sub{ color:var(--mute); display:block; margin-top:2px; }
+  .disc-bar-row{ margin-bottom:14px; }
+  .disc-bar-row .lbl{ display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px; }
+  .disc-bar-row .lbl b{ color:var(--off); }
+  .disc-bar-row .lbl span.pct{ color:var(--amber); font-family:'Oswald',sans-serif; font-weight:600; }
+  .disc-track{ height:9px; background:var(--panel-2); border-radius:5px; overflow:hidden; }
+  .disc-track > div{ height:100%; border-radius:5px; }
+  .predominance{ font-size:13px; color:var(--off); margin-top:6px; }
+  .predominance b{ color:var(--amber); }
+  .empty{ text-align:center; color:var(--mute); padding:60px 20px; }
+  footer{ text-align:center; color:var(--mute); font-size:11px; margin-top:26px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap" id="headerWrap">
+    <p class="eyebrow">Profiler J&T Cargo · Uso interno do RH</p>
+    <h1 id="pageTitle">Resultado do Candidato</h1>
+    <p class="subtitle" id="pageSubtitle">Perfil comparado ao ideal do cargo de Gerente de CD.</p>
+  </div>
+</header>
+
+<div class="wrap" id="mainWrap"></div>
+
+<script>
+const competencies = [
+  { id:"C1", name:"Liderança e Gestão de Pessoas", weight:15, ideal:90 },
+  { id:"C2", name:"Capacitação e Desenvolvimento", weight:10, ideal:75 },
+  { id:"C3", name:"Orientação a Resultados", weight:15, ideal:95 },
+  { id:"C4", name:"Planejamento e Organização", weight:15, ideal:90 },
+  { id:"C5", name:"Rigor e Conformidade", weight:15, ideal:90 },
+  { id:"C6", name:"Decisão sob Pressão", weight:10, ideal:80 },
+  { id:"C7", name:"Gestão de Recursos e Negociação", weight:15, ideal:90 },
+  { id:"C8", name:"Comunicação e Relacionamento", weight:5, ideal:65 },
+];
+const discDims = [
+  { id:"Executor", color:"#e2604f" },
+  { id:"Comunicador", color:"#e8b339" },
+  { id:"Planejador", color:"#5b9bd5" },
+  { id:"Analista", color:"#4caf7d" },
+];
+function classify(gap){ if (gap<=8) return "alto"; if (gap<=22) return "medio"; return "baixo"; }
+function b64DecodeUnicode(str){
+  return decodeURIComponent(Array.prototype.map.call(atob(str), c =>
+    '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+}
+
+const params = new URLSearchParams(window.location.search);
+const encoded = params.get("d");
+const mainWrap = document.getElementById("mainWrap");
+
+if (!encoded){
+  mainWrap.innerHTML = `<div class="card empty">Nenhum dado de resultado encontrado nesse link.</div>`;
+} else {
+  let record;
+  try { record = JSON.parse(b64DecodeUnicode(decodeURIComponent(encoded))); }
+  catch(e){ mainWrap.innerHTML = `<div class="card empty">Não foi possível ler os dados desse link.</div>`; record = null; }
+
+  if (record){
+    document.getElementById("pageTitle").textContent = record.name;
+    document.getElementById("pageSubtitle").textContent = `Avaliado em ${new Date(record.timestamp).toLocaleDateString('pt-BR')} — perfil comparado ao ideal do cargo de Gerente de CD.`;
+
+    mainWrap.innerHTML = `
+      <div class="card">
+        <div class="grid2">
+          <div><canvas id="radarCanvas" height="300"></canvas></div>
+          <div>
+            <h2>Aderência geral</h2>
+            <div class="match-hero"><div class="match-num" id="matchNum">—%</div><div class="match-label">de aderência ao perfil ideal</div></div>
+            <div class="match-bar"><div id="matchFill" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="items" id="readout"></div>
+      </div>
+      <div class="card">
+        <h2>Estilo comportamental (DISC)</h2>
+        <p class="hint">Distribuição relativa entre os quatro estilos.</p>
+        <div id="discBars"></div>
+        <div class="predominance" id="predominance"></div>
+      </div>
+      <footer>Ferramenta de apoio à decisão — não substitui entrevista técnica e avaliação do gestor da área.</footer>
+    `;
+
+    const candidateData = competencies.map(c => record.scores[c.id] ?? 0);
+    new Chart(document.getElementById("radarCanvas").getContext("2d"), {
+      type: "radar",
+      data: { labels: competencies.map(c=>c.id), datasets: [
+        { label:"Perfil ideal", data: competencies.map(c=>c.ideal), borderColor:"#5b9bd5", backgroundColor:"#5b9bd522", borderWidth:2, pointRadius:3 },
+        { label:"Candidato", data: candidateData, borderColor:"#ff7a29", backgroundColor:"#ff7a2926", borderWidth:2, pointRadius:3 },
+      ]},
+      options: { responsive:true, plugins:{legend:{display:false}}, scales:{ r:{ min:0, max:100, angleLines:{color:"#313b48"}, grid:{color:"#313b48"}, pointLabels:{color:"#8b96a5", font:{size:11, family:"Oswald"}}, ticks:{display:false} } } },
+    });
+
+    let weightedGapSum = 0;
+    const readoutEl = document.getElementById("readout");
+    competencies.forEach((c, i) => {
+      const val = candidateData[i]; const gap = c.ideal - val;
+      weightedGapSum += (Math.max(gap,0) * c.weight) / 100;
+      const level = classify(gap); const critical = c.weight >= 15;
+      let msg, sub;
+      if (level === "alto"){ msg = `<b>${c.name}</b> alinhada ao perfil ideal.`; sub=""; }
+      else if (level === "medio"){ msg = `<b>${c.name}</b> abaixo do ideal, faixa administrável.`; sub = critical ? "Peso alto — vale explorar na entrevista." : ""; }
+      else { msg = `<b>${c.name}</b> com gap relevante.`; sub = critical ? "Peso alto no cargo — atenção real." : "Peso menor — tende a não ser decisivo isoladamente."; }
+      const flag = document.createElement("div"); flag.className = "flag";
+      flag.innerHTML = `<span class="tag ${level}">${level.toUpperCase()}</span><span class="txt">${msg}${sub?`<span class="sub">${sub}</span>`:""}</span>`;
+      readoutEl.appendChild(flag);
+    });
+    const match = Math.max(0, Math.round(100 - weightedGapSum));
+    document.getElementById("matchNum").textContent = match + "%";
+    document.getElementById("matchFill").style.width = match + "%";
+
+    const discBarsEl = document.getElementById("discBars");
+    const discEntries = discDims.map(d => ({ id:d.id, color:d.color, pct: record.disc[d.id] ?? 0 }));
+    discEntries.forEach(e => {
+      const row = document.createElement("div"); row.className = "disc-bar-row";
+      row.innerHTML = `<div class="lbl"><b>${e.id}</b><span class="pct">${e.pct.toFixed(2)}%</span></div>
+        <div class="disc-track"><div style="width:${e.pct}%; background:${e.color}"></div></div>`;
+      discBarsEl.appendChild(row);
+    });
+    const sorted = [...discEntries].sort((a,b) => b.pct - a.pct);
+    document.getElementById("predominance").innerHTML = `Predominância: <b>${sorted[0].id}</b> e <b>${sorted[1].id}</b>`;
+  }
+}
+</script>
+</body>
+</html>

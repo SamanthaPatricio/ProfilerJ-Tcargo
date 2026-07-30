@@ -296,6 +296,13 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
   const disc = computeDiscScores(discRes.answers);
   const report = buildReportText(name, timestamp, scores, disc);
 
+  function b64EncodeUnicode(str){
+    return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (m, p1) => String.fromCharCode('0x' + p1)));
+  }
+  const payload = JSON.stringify({ name, timestamp, scores, disc });
+  const encoded = encodeURIComponent(b64EncodeUnicode(payload));
+  const resultUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "resultado.html?d=" + encoded;
+
   const btn = document.getElementById("submitBtn");
   btn.disabled = true; btn.textContent = "Enviando...";
 
@@ -308,6 +315,7 @@ document.getElementById("submitBtn").addEventListener("click", async () => {
         name,
         _subject: "Profiler J&T Cargo — Resultado: " + name,
         relatorio: report,
+        link_resultado_visual: resultUrl,
       }),
     });
     if (!resp.ok) { ok = false; errMsg = "HTTP " + resp.status; }
